@@ -1,6 +1,6 @@
-# SyncCinema - Self-Hosted Real-Time Movie Watch Party Platform
-
 ![SyncCinema Logo](/assets/logo.png)
+
+# SyncCinema - Self-Hosted Real-Time Movie Watch Party Platform
 
 > **Watch movies together in real-time, from anywhere, without cloud storage or accounts**
 
