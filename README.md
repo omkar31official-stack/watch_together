@@ -77,7 +77,7 @@ node --version
 # Navigate to your desired location (e.g., Desktop)
 cd %USERPROFILE%
 # Clone the repository
-git clone https://github.com/yourusername/sync-cinema.git
+git clone https://github.com/omkar31official-stack/sync-cinema.git
 # Navigate into the project folder
 cd sync-cinema
 ```
@@ -132,7 +132,7 @@ npm --version
 # Navigate to your desired location (e.g., ~/Documents)
 cd ~/Documents
 # Clone the repository
-git clone https://github.com/yourusername/sync-cinema.git
+git clone https://github.com/omkar31official-stack/sync-cinema.git
 # Navigate into the project folder
 cd sync-cinema
 ```
@@ -196,7 +196,7 @@ npm --version
 # Navigate to your desired location (e.g., ~/projects)
 cd ~/projects
 # Clone the repository
-git clone https://github.com/yourusername/sync-cinema.git
+git clone https://github.com/omkar31official-stack/sync-cinema.git
 # Navigate into the project folder
 cd sync-cinema
 ```
@@ -455,9 +455,9 @@ OR OTHER DEALINGS IN THE SOFTWARE.
 
 # 📞 Contact & Support
 
-- **GitHub:** [github.com/yourusername/sync-cinema](https://github.com/yourusername/sync-cinema)
+- **GitHub:** [github.com/omkar31official-stack/sync-cinema](https://github.com/omkar31official-stack/sync-cinema)
 - **Documentation:** [ReadTheDocs](https://sync-cinema.readthedocs.io)
-- **Issues:** [GitHub Issues](https://github.com/yourusername/sync-cinema/issues)
+- **Issues:** [GitHub Issues](https://github.com/omkar31official-stack/sync-cinema/issues)
 - **Discord:** Join our community for help and discussions
 
 > **Happy watching!** 🎬
