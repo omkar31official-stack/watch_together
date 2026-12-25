@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyncCinema - Create Watch Party</title>
+  <link href="https://unpkg.com/lucide@latest/dist/css/lucide.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-subtle: #12121a;
+      --accent: #c8ff00;
+      --accent-dim: rgba(200, 255, 0, 0.15);
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --card: rgba(15, 15, 22, 0.7);
+      --border: rgba(200, 255, 0, 0.12);
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    .create-page {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    
+    .page-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+    
+    .page-header h2 {
+      font-size: 1.75rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+    
+    .page-header p {
+      color: var(--muted);
+      font-size: 1rem;
+    }
+    
+    .room-setup {
+      max-width: 560px;
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2rem;
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      transition: border-color 0.2s ease;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    
+    .form-group small {
+      display: block;
+      margin-top: 0.3rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+    
+    .movie-selector {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 2rem;
+      text-align: center;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    
+    .movie-selector:hover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    
+    .movie-selector.dragover {
+      border-color: var(--accent);
+      background: var(--accent-dim);
+    }
+    
+    .movie-selector svg {
+      width: 48px;
+      height: 48px;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+    
+    .movie-selector input {
+      display: none;
+    }
+    
+    .movie-info {
+      margin-top: 1rem;
+    }
+    
+    .movie-info p {
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    
+    .movie-file-name {
+      color: var(--accent);
+      margin-top: 0.5rem;
+      word-break: break-all;
+    }
+    
+    .controls {
+      margin-top: 2rem;
+      display: flex;
+      gap: 0.75rem;
+    }
+    
+    .btn {
+      flex: 1;
+      padding: 0.875rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      text-decoration: none;
+      text-align: center;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+    
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+    }
+    
+    .btn-primary:hover {
+      box-shadow: 0 4px 20px rgba(200, 255, 0, 0.35);
+      transform: translateY(-2px);
+    }
+    
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+    }
+    
+    .file-browser-hint {
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    
+    /* Instructions */
+    .instructions {
+      margin-top: 2rem;
+      padding: 1rem;
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    
+    .instructions h3 {
+      color: var(--accent);
+      font-size: 1rem;
+      margin-bottom: 0.75rem;
+    }
+    
+    .instructions ul {
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+    
+    .instructions ul li {
+      margin-bottom: 0.3rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="create-page">
+    <div class="page-header">
+      <h2>Create Watch Party</h2>
+      <p>Set up a synchronized movie viewing room</p>
+    </div>
+    
+    <div class="room-setup">
+      <form id="createRoomForm">
+        <div class="form-group">
+          <label for="displayName">Your Display Name</label>
+          <input type="text" id="displayName" placeholder="e.g., Alex" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="roomName">Room Name</label>
+          <input type="text" id="roomName" value="Movie Night" placeholder="Room name">
+        </div>
+        
+        <div class="form-group">
+          <label for="roomPassword">Room Password (Optional)</label>
+          <input type="password" id="roomPassword" placeholder="Leave blank for open room">
+        </div>
+        
+        <div class="form-group">
+          <label for="maxParticipants">Maximum Participants</label>
+          <select id="maxParticipants">
+            <option value="5">5</option>
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+        
+        <div class="movie-selector" id="movieSelector" ondragover="event.preventDefault(); ondragenter(event); ondragleave(event); drop(event)">
+          <svg viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 3 12 7 7 3"></polyline>
+            <line y1="7" y2="7" x2="17"></line>
+          </svg>
+          <p>Click to select a movie file</p>
+          <input type="file" id="movieFileInput" accept="video/mp4,video/webm,video/ogg">
+        </div>
+        
+        <div class="movie-info" id="movieInfo">
+          <p>Select an MP4, WebM, or OGG file from your local storage</p>
+        </div>
+        
+        <div class="instructions">
+          <h3>How it works</h3>
+          <ul>
+            <li>Host selects a movie from their local computer</li>
+            <li>The movie streams directly from the host's device</li>
+            <li>Friends join via the shared link</li>
+            <li>Playback is synchronized in real-time</li>
+          </ul>
+        </div>
+        
+        <div class="controls">
+          <button type="submit" class="btn btn-primary" id="createRoomBtn">Create Room</button>
+          <button type="button" class="btn btn-secondary" onclick="window.history.back()">Back</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Movie file selection
+    const movieSelector = document.getElementById('movieSelector');
+    const movieFileInput = document.getElementById('movieFileInput');
+    const movieInfo = document.getElementById('movieInfo');
+    
+    movieSelector.addEventListener('click', () => movieFileInput.click());
+    
+    movieFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      // Validate file type
+      const validTypes = ['video/mp4', 'video/webm', 'video/ogg'];
+      if (!validTypes.includes(file.type) && !file.name.match(/\.(mp4|webm|ogg)$/i)) {
+        alert('Please select a valid video file (MP4, WebM, or OGG).');
+        return;
+      }
+      
+      // Show file info
+      movieInfo.innerHTML = `<p class="movie-file-name">Selected: ${file.name}</p><p>Size: ${(file.size / 1024 / 1024).toFixed(2)} MB</p>`;
+      movieSelector.classList.add('dragover');
+    });
+    
+    // Drag and drop support
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      movieSelector.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      });
+    });
+    
+    movieSelector.addEventListener('drop', (e) => {
+      const file = e.dataTransfer.files[0];
+      if (!file) return;
+      
+      movieFileInput.files = e.dataTransfer.files;
+      movieFileInput.change();
+    });
+    
+    // Form submission
+    document.getElementById('createRoomForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const displayName = document.getElementById('displayName').value.trim();
+      const roomName = document.getElementById('roomName').value.trim() || 'Watch Party';
+      const roomPassword = document.getElementById('roomPassword').value.trim();
+      const maxParticipants = document.getElementById('maxParticipants').value;
+      
+      if (!displayName) {
+        alert('Please enter your display name.');
+        return;
+      }
+      
+      if (!movieFileInput.files[0]) {
+        alert('Please select a movie file.');
+        return;
+      }
+      
+      const file = movieFileInput.files[0];
+      
+      // Show loading state
+      const createRoomBtn = document.getElementById('createRoomBtn');
+      createRoomBtn.disabled = true;
+      createRoomBtn.textContent = 'Creating...';
+      
+      // Create room via API
+      const formData = new FormData();
+      formData.append('roomName', roomName);
+      formData.append('password', roomPassword || '');
+      formData.append('maxParticipants', maxParticipants);
+      formData.append('hostName', displayName);
+      formData.append('movieFile', file);
+      
+      try {
+        const response = await fetch('/api/rooms/create', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (!result.success) {
+          alert(result.error || 'Failed to create room.');
+          createRoomBtn.disabled = false;
+          createRoomBtn.textContent = 'Create Room';
+          return;
+        }
+        
+        // Store room info and connect
+        roomId = result.roomId;
+        hostCredential = result.hostCredential;
+        
+        // Connect to Socket.IO
+        socket = io();
+        
+        socket.on('connect', () => {
+          console.log('Connected to server');
+          socket.emit('join-room', {
+            roomId,
+            name: displayName,
+            password: undefined,
+            isHost: true,
+            hostCredential
+          });
+        });
+        
+        socket.on('room-joined', (data) => {
+          console.log('Room joined', data);
+          // Redirect to room page
+          window.location.href = `/room.html?room=${roomId}`;
+        });
+        
+        socket.on('error-message', (msg) => {
+          alert(msg);
+          createRoomBtn.disabled = false;
+          createRoomBtn.textContent = 'Create Room';
+        });
+        
+      } catch (err) {
+        console.error('Error creating room:', err);
+        alert('An error occurred while creating the room.');
+        createRoomBtn.disabled = false;
+        createRoomBtn.textContent = 'Create Room';
+      }
+    });
+  </script>
+</body>
+</html>

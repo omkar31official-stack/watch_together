@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SyncCinema</title>
+  <link href="https://unpkg.com/lucide@latest/dist/css/lucide.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-subtle: #12121a;
+      --accent: #c8ff00;
+      --accent-dim: rgba(200, 255, 0, 0.15);
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --card: rgba(15, 15, 22, 0.7);
+      --border: rgba(200, 255, 0, 0.12);
+    }
+    
+    * {
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    
+    /* Landing page */
+    #landing {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    
+    .hero {
+      text-align: center;
+      padding: 3rem;
+      max-width: 860px;
+    }
+    
+    .hero h1 {
+      font-size: clamp(2.5rem, 8vw, 4rem);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--text), var(--muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .hero p {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      color: var(--muted);
+      margin-bottom: 2.5rem;
+      line-height: 1.6;
+    }
+    
+    .btn {
+      display: inline-block;
+      padding: 0.875rem 2rem;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      cursor: pointer;
+      border: none;
+      min-width: 220px;
+    }
+    
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      box-shadow: 0 4px 20px rgba(200, 255, 0, 0.35);
+    }
+    
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(200, 255, 0, 0.45);
+    }
+    
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      margin-left: 1rem;
+    }
+    
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    
+    .feature-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 860px;
+      margin-top: 3rem;
+    }
+    
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.75rem;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    
+    .feature-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+    
+    .feature-card h3 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+      color: var(--accent);
+    }
+    
+    .feature-card p {
+      color: var(--muted);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    
+    .nav {
+      position: fixed;
+      top: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 1rem;
+    }
+    
+    .nav a {
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.875rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      transition: all 0.2s ease;
+    }
+    
+    .nav a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    
+    .footer {
+      margin-top: auto;
+      padding: 1.5rem 2rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+    
+    /* Create & Join pages */
+    .room-setup {
+      max-width: 520px;
+      width: 100%;
+      padding: 2.5rem;
+    }
+    
+    .room-setup h2 {
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      color: var(--accent);
+      text-align: center;
+    }
+    
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+    
+    .form-group label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 1rem;
+      transition: border-color 0.2s;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    
+    .form-group small {
+      display: block;
+      margin-top: 0.3rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+    
+    .video-preview {
+      margin-top: 1rem;
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+    
+    .video-preview video {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    
+    .info-text {
+      margin-top: 0.75rem;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Landing Page -->
+  <div id="landing" style="display:none;">
+    <nav class="nav">
+      <a href="#" id="createBtn">Create Watch Party</a>
+      <a href="#" id="joinBtn">Join Watch Party</a>
+    </nav>
+    
+    <div class="hero">
+      <h1>Watch Together. From Anywhere.</h1>
+      <p>SyncCinema lets you watch movies with friends in real time, right from your local storage. No accounts, no cloud storage—just synchronized viewing.</p>
+      
+      <div class="feature-cards">
+        <div class="feature-card">
+          <h3>Local Streaming</h3>
+          <p>Movies stay on the host's device. No uploads, no cloud storage.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Real-Time Sync</h3>
+          <p>Playback is synchronized across all viewers instantly.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Private Rooms</h3>
+          <p>Create password-protected rooms and share invitations.</p>
+        </div>
+      </div>
+    </div>
+    
+    <div style="margin-top: 3rem;">
+      <button class="btn btn-primary" id="startCreateBtn">Create Watch Party</button>
+      <button class="btn btn-secondary" id="startJoinBtn">Join Watch Party</button>
+    </div>
+  </div>
+
+  <!-- Create Watch Party Page -->
+  <div id="createPage" style="display:none;">
+    <div class="room-setup">
+      <h2>Create Watch Party</h2>
+      
+      <div class="form-group">
+        <label for="displayName">Display Name</label>
+        <input type="text" id="displayName" placeholder="Your name" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="roomName">Room Name</label>
+        <input type="text" id="roomName" value="Movie Night" placeholder="Room name">
+      </div>
+      
+      <div class="form-group">
+        <label for="roomPassword">Room Password (Optional)</label>
+        <input type="password" id="roomPassword" placeholder="Leave blank for open room">
+      </div>
+      
+      <div class="form-group">
+        <label for="maxParticipants">Max Participants</label>
+        <select id="maxParticipants">
+          <option value="5">5</option>
+          <option value="10">10</option>
+          <option value="20" selected>20</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label>Select Movie</label>
+        <input type="file" id="movieSelect" accept="video/mp4,video/webm,video/ogg">
+        <div class="info-text" id="fileInfo">Click above to select a movie from your local storage</div>
+      </div>
+      
+      <div class="video-preview">
+        <video id="previewVideo" controls>
+          <source src="" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+        <div id="fileName"></div>
+      </div>
+      
+      <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" id="createRoomBtn">Create Room</button>
+      <button class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem;" id="backToLanding">Back to Home</button>
+    </div>
+  </div>
+
+  <!-- Join Watch Party Page -->
+  <div id="joinPage" style="display:none;">
+    <div class="room-setup">
+      <h2>Join Watch Party</h2>
+      
+      <div class="form-group">
+        <label for="joinDisplayName">Display Name</label>
+        <input type="text" id="joinDisplayName" placeholder="Your name" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="roomCode">Room Code</label>
+        <input type="text" id="roomCode" placeholder="Enter room ID">
+      </div>
+      
+      <div class="form-group">
+        <label for="joinPassword">Room Password (if set)</label>
+        <input type="password" id="joinPassword" placeholder="Enter password if required">
+      </div>
+      
+      <button class="btn btn-primary" style="width: 100%; margin-top: 1rem;" id="joinRoomBtn">Join Room</button>
+      <button class="btn btn-secondary" style="width: 100%; margin-top: 0.5rem;" id="backToLanding2">Back to Home</button>
+    </div>
+  </div>
+
+  <!-- Room Page -->
+  <div id="roomPage" style="display:none;">
+    <div class="room-setup">
+      <h2 id="roomNameDisplay">Movie Night</h2>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+        <div>
+          <span style="font-size: 0.75rem; color: var(--muted);">Room:</span><br>
+          <span id="roomCode" style="color: var(--accent); font-family: monospace; word-break: break-all;"></span>
+        </div>
+        <div style="text-align: right;">
+          <span style="font-size: 0.75rem; color: var(--muted);">Participants:</span><br>
+          <span id="participantCount">0</span>
+        </div>
+      </div>
+      
+      <div class="info-text" style="margin-bottom: 1rem;">Streaming: <span id="movieTitle" style="color: var(--accent);"></span></div>
+      
+      <div id="videoContainer">
+        <!-- Video player injected by JS -->
+      </div>
+      
+      <div class="controls">
+        <div class="play-pause" id="playPauseBtn">
+          <span id="playPauseIcon" style="width: 44px; height: 44px;">
+            <svg class="lucide play" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round">
+              <rect x="6" y="4" width="6" height="16"></rect>
+              <rect x="14" y="4" width="6" height="16"></rect>
+            </svg>
+            <svg class="lucide pause" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" fill="none" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </span>
+        </div>
+        
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" style="width: 200px;">
+        
+        <div style="display: flex; justify-content: space-between; width: 200px; margin-top: 0.5rem;">
+          <span id="currentTime" style="color: var(--muted);">00:00</span>
+          <span id="totalDuration" style="color: var(--muted);">00:00</span>
+        </div>
+      </div>
+      
+      <div class="controls" style="margin-top: 1rem; justify-content: flex-start;">
+        <button class="speed-btn" data-speed="0.5" style="flex: 1;">0.5x</button>
+        <button class="speed-btn" data-speed="1" style="flex: 1;">1x</button>
+        <button class="speed-btn" data-speed="1.5" style="flex: 1;">1.5x</button>
+        <button class="speed-btn" data-speed="2" style="flex: 1;">2x</button>
+      </div>
+      
+      <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <button class="btn btn-secondary" id="toggleChatBtn">Chat <span id="chatIcon" style="vertical-align: middle;">💬</span></button>
+      </div>
+      
+      <div id="chatWindow" style="display:none; height: 200px; overflow: auto; margin-top: 1rem; background: var(--bg); border-radius: 8px; padding: 1rem; border: 1px solid var(--border);">
+        <div id="chatMessages" style="height: 100%; overflow-y: auto;"></div>
+        <div style="padding-top: 0.5rem; display: flex; gap: 0.5rem;">
+          <input type="text" id="chatInput" style="flex: 1; padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text);" placeholder="Type a message...">
+          <button class="btn btn-primary" style="padding: 0 1rem; font-size: 0.875rem;" id="sendChatBtn">Send</button>
+        </div>
+      </div>
+      
+      <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border);">
+        <span style="font-size: 0.75rem; color: var(--muted);">Room ID: <span id="roomIdDisplay" style="color: var(--accent); font-family: monospace; word-break: break-all;"></span></span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    // Main application logic
+    let currentPage = 'landing';
+    let socket = null;
+    let roomId = null;
+    let isHost = false;
+    let hostCredential = null;
+    let movieFile = null;
+    let videoElement = null;
+    
+    // Page transition
+    function showPage(pageId) {
+      ['landing', 'createPage', 'joinPage', 'roomPage'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+      });
+      document.getElementById(pageId).style.display = 'block';
+      currentPage = pageId;
+      
+      if (pageId === 'roomPage') {
+        updateRoomInfo();
+        initializeVideoPlayer();
+        initializeChat();
+      }
+    }
+    
+    // Landing page interactions
+    document.getElementById('createBtn').addEventListener('click', () => showPage('createPage'));
+    document.getElementById('joinBtn').addEventListener('click', () => showPage('joinPage'));
+    document.getElementById('startCreateBtn').addEventListener('click', () => showPage('createPage'));
+    document.getElementById('startJoinBtn').addEventListener('click', () => showPage('joinPage'));
+    document.getElementById('backToLanding').addEventListener('click', () => showPage('landing'));
+    document.getElementById('backToLanding2').addEventListener('click', () => showPage('landing'));
+    
+    // Create room form
+    document.getElementById('movieSelect').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      movieFile = file;
+      document.getElementById('fileName').textContent = `Selected: ${file.name}`;
+      
+      // Create preview URL
+      const url = URL.createObjectURL(file);
+      document.getElementById('previewVideo').src = url;
+    });
+    
+    document.getElementById('createRoomBtn').async function() {
+      const displayName = document.getElementById('displayName').value.trim();
+      const roomName = document.getElementById('roomName').value.trim() || 'Watch Party';
+      const roomPassword = document.getElementById('roomPassword').value.trim();
+      const maxParticipants = document.getElementById('maxParticipants').value;
+      
+      if (!displayName || !movieFile) {
+        alert('Please enter your display name and select a movie.');
+        return;
+      }
+      
+      // Create room via API
+      const response = await fetch('/api/rooms', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          roomName,
+          mediaId: Buffer.from(movieFile.name).toString('base64'),
+          password: roomPassword,
+          maxParticipants,
+          sharedControls: true,
+          hostName: displayName
+        })
+      });
+      
+      const result = await response.json();
+      if (!result.success) {
+        alert(result.error || 'Failed to create room.');
+        return;
+      }
+      
+      roomId = result.roomId;
+      hostCredential = result.hostCredential;
+      
+      // Connect to Socket.IO
+      connectSocket(true, displayName);
+    };
+    
+    // Join room form
+    document.getElementById('joinRoomBtn').async function() {
+      const displayName = document.getElementById('joinDisplayName').value.trim();
+      const roomCode = document.getElementById('roomCode').value.trim();
+      const password = document.getElementById('joinPassword').value.trim();
+      
+      if (!displayName || !roomCode) {
+        alert('Please enter your display name and room code.');
+        return;
+      }
+      
+      const response = await fetch(`/api/rooms/${roomCode}`);
+      const result = await response.json();
+      
+      if (!result.success) {
+        alert(result.error || 'Room not found.');
+        return;
+      }
+      
+      connectSocket(false, displayName, roomCode, password);
+    };
+    
+    function connectSocket(isHost, displayName, roomCode, password) {
+      // Show loading
+      showPage('landing');
+      
+      // Initialize Socket.IO
+      socket = io();
+      
+      socket.on('connect', () => {
+        console.log('Connected to server:', socket.id);
+        
+        socket.emit('join-room', {
+          roomId: roomCode,
+          name: displayName,
+          password: isHost ? undefined : password,
+          isHost,
+          hostCredential: isHost ? hostCredential : undefined
+        });
+      });
+      
+      socket.on('room-joined', (data) => {
+        roomId = data.roomId;
+        isHost = data.isHost;
+        
+        if (isHost) {
+          showPage('roomPage');
+          initializeHostUI(data);
+        } else {
+          showPage('roomPage');
+          initializeViewerUI(data);
+        }
+      });
+      
+      socket.on('error-message', (msg) => {
+        alert(msg);
+      });
+    }
+    
+    function initializeHostUI(data) {
+      roomId = data.roomId;
+      document.getElementById('roomNameDisplay').textContent = data.roomName || 'Watch Party';
+      document.getElementById('roomCode').textContent = data.roomId;
+      document.getElementById('movieTitle').textContent = data.movieName || 'Movie';
+      
+      // Setup video player
+      initializeVideoPlayer(data.mediaId, true);
+    }
+    
+    function initializeViewerUI(data) {
+      roomId = data.roomId;
+      document.getElementById('roomNameDisplay').textContent = data.roomName || 'Watch Party';
+      document.getElementById('roomCode').textContent = data.roomId;
+      document.getElementById('movieTitle').textContent = data.movieName || 'Movie';
+      
+      // Setup video player
+      initializeVideoPlayer(data.mediaId, false);
+    }
+    
+    function initializeVideoPlayer(mediaId, isHost) {
+      const videoContainer = document.getElementById('videoContainer');
+      
+      videoElement = document.createElement('video');
+      videoElement.playsInline = true;
+      videoElement.controls = true;
+      videoElement.style.width = '100%';
+      videoElement.style.maxWidth = '100%';
+      videoElement.style.borderRadius = '8px';
+      videoElement.style.aspectRatio = '16 / 9';
+      videoElement.style.objectFit = 'cover';
+      
+      // Stream video from server
+      videoElement.src = `/api/stream/${mediaId}?range=true`;
+      videoElement.style.display = 'block';
+      
+      // Handle loadedmetadata
+      videoElement.addEventListener('loadedmetadata', () => {
+        document.getElementById('totalDuration').textContent = 
+          formatTime(videoElement.duration);
+      });
+      
+      // Handle time update - sync with server
+      videoElement.addEventListener('timeupdate', () => {
+        if (!isHost && socket && socket.connected) {
+          // Send playback position to host
+          socket.emit('playback-action', {
+            roomId,
+            action: 'seek',
+            currentTime: videoElement.currentTime,
+            status: videoElement.paused ? 'paused' : 'playing',
+            playbackRate: videoElement.defaultPlaybackRate
+          });
+        }
+        
+        // Update UI
+        document.getElementById('currentTime').textContent = 
+          formatTime(videoElement.currentTime);
+      });
+      
+      // Play/pause
+      videoElement.addEventListener('click', () => {
+        if (videoElement.paused) {
+          videoElement.play();
+        } else {
+          videoElement.pause();
+        }
+      });
+      
+      // Seek bar
+      const seekBar = document.getElementById('seekBar');
+      seekBar.addEventListener('input', (e) => {
+        const percent = parseFloat(e.target.value);
+        videoElement.currentTime = (percent / 100) * videoElement.duration;
+      });
+      
+      videoElement.addEventListener('seeked', () => {
+        seekBar.value = (videoElement.currentTime / videoElement.duration) * 100;
+      });
+      
+      // Playback rate
+      const speedBtns = document.querySelectorAll('.speed-btn');
+      speedBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const speed = parseFloat(btn.dataset.speed);
+          videoElement.playbackRate = speed;
+          speedBtns.forEach(b => b.style.background = 'transparent');
+          btn.style.background = var(--accent-dim);
+        });
+      });
+      
+      videoContainer.appendChild(videoElement);
+    }
+    
+    function initializeChat() {
+      const chatWindow = document.getElementById('chatWindow');
+      const chatInput = document.getElementById('chatInput');
+      const sendChatBtn = document.getElementById('sendChatBtn');
+      const toggleChatBtn = document.getElementById('toggleChatBtn');
+      const chatIcon = document.getElementById('chatIcon');
+      
+      let chatVisible = false;
+      
+      toggleChatBtn.addEventListener('click', () => {
+        chatVisible = !chatVisible;
+        chatWindow.style.display = chatVisible ? 'block' : 'none';
+        chatIcon.textContent = chatVisible ? '🔽' : '💬';
+      });
+      
+      sendChatBtn.addEventListener('click', () => {
+        sendChatMessage(chatInput.value);
+      });
+      
+      chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          sendChatMessage(chatInput.value);
+        }
+      });
+    }
+    
+    function sendChatMessage(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      
+      if (!socket || !roomId) return;
+      
+      socket.emit('chat-message', {
+        roomId,
+        text: trimmed
+      });
+      
+      // Add to UI immediately
+      const messagesDiv = document.getElementById('chatMessages');
+      const msgEl = document.createElement('div');
+      msgEl.style.display = 'flex';
+      msgEl.style.gap = '0.5rem';
+      msgEl.style.marginBottom = '0.5rem';
+      
+      const nameEl = document.createElement('span');
+      nameEl.style.color = hostId === socket.id ? '#c8ff00' : '#8892b0';
+      nameEl.textContent = socket.data.name || 'Anonymous';
+      
+      const textEl = document.createElement('span');
+      textEl.style.color = var(--text);
+      textEl.textContent = `: ${trimmed}`;
+      
+      msgEl.appendChild(nameEl);
+      msgEl.appendChild(textEl);
+      messagesDiv.appendChild(msgEl);
+      
+      // Scroll to bottom
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+      chatInput.value = '';
+    }
+    
+    function updateRoomInfo() {
+      if (!roomId) return;
+      
+      // Get room info from server
+      fetch(`/api/rooms/${roomId}`).then(async res => {
+        const data = await res.json();
+        if (data.participantCount !== undefined) {
+          document.getElementById('participantCount').textContent = data.participantCount;
+        }
+      });
+    }
+    
+    function formatTime(seconds) {
+      const hrs = Math.floor(seconds / 3600);
+      const mins = Math.floor((seconds % 3600) / 60);
+      const secs = Math.floor(seconds % 60);
+      
+      if (hrs > 0) {
+        return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+      }
+      return `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+    
+    // Playback synchronization listeners
+    socket.on('playback-sync', (data) => {
+      if (!videoElement) return;
+      
+      const { action, status, currentTime, playbackRate, senderId } = data;
+      
+      // Ignore our own events
+      if (senderId === socket.id) return;
+      
+      // Handle status change
+      if (status === 'playing' && videoElement.paused) {
+        videoElement.play();
+      } else if (status === 'paused' && !videoElement.paused) {
+        videoElement.pause();
+      }
+      
+      // Handle seek
+      if (action === 'seek' || currentTime !== undefined) {
+        const delta = Math.abs(videoElement.currentTime - (currentTime || 0));
+        
+        // Small differences: just adjust playback rate
+        if (delta < 0.5) {
+          videoElement.defaultPlaybackRate = playbackRate || 1;
+          videoElement.playbackRate = videoElement.defaultPlaybackRate;
+        } else {
+          // Larger differences: seek to correct position
+          videoElement.currentTime = currentTime || 0;
+        }
+      }
+      
+      // Update UI
+      if (currentTime !== undefined) {
+        document.getElementById('currentTime').textContent = formatTime(currentTime);
+      }
+    });
+    
+    socket.on('chat-message', (data) => {
+      const messagesDiv = document.getElementById('chatMessages');
+      const msgEl = document.createElement('div');
+      msgEl.style.display = 'flex';
+      msgEl.style.gap = '0.5rem';
+      msgEl.style.marginBottom = '0.5rem';
+      msgEl.style.alignItems = 'center';
+      
+      const nameEl = document.createElement('span');
+      nameEl.style.color = hostId === data.senderId ? '#c8ff00' : '#8892b0';
+      nameEl.style.fontWeight = '500';
+      nameEl.textContent = data.sender || 'Anonymous';
+      
+      const textEl = document.createElement('span');
+      textEl.style.color = var(--muted);
+      textEl.textContent = `: ${data.text}`;
+      
+      msgEl.appendChild(nameEl);
+      msgEl.appendChild(textEl);
+      messagesDiv.appendChild(msgEl);
+      
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+    
+    socket.on('participants-update', (participants) => {
+      const count = participants.length;
+      document.getElementById('participantCount').textContent = count;
+    });
+    
+    socket.on('host-changed', (data) => {
+      if (data.newHostSocketId === socket.id) {
+        // This viewer became host
+        isHost = true;
+        alert('You are now the host after the original host disconnected.');
+      }
+    });
+  </script>
+</body>
+</html>

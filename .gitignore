@@ -1,0 +1,7 @@
+node_modules/
+.env
+media/*
+!media/.gitkeep
+tests/output/
+coverage/
+.DS_Store
